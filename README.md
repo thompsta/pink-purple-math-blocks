@@ -1,6 +1,39 @@
 # Pink & Purple Math Blocks
 
+<img src="icons/icon-192.png" alt="Pink & Purple Math Blocks app icon" width="96" height="96">
+
 A lightweight Progressive Web App for learning place value and arithmetic with visual blocks. Built for short, joyful, parent-guided practice on a phone.
+
+**[Open the app](https://thompsta.github.io/pink-purple-math-blocks/)** · [iPhone installation walkthrough](docs/INSTALL.md) · [Companion app: Little Reading Adventures](https://github.com/thompsta/little-reading-adventures)
+
+## How it works
+
+![Illustrated gameplay: 13 plus 14, split into 10, 3, 10, 4, then combine to 20 plus 7 equals 27.](docs/images/gameplay-guide.png)
+
+*Illustrated examples of the gameplay, not device screenshots. The app generates fresh activities each session.*
+
+## Install on your iPhone
+
+No App Store download is needed. Use the published web app and add it to your Home Screen.
+
+![Four steps: open in Safari, tap Share, select Add to Home Screen, turn on Open as Web App if available, then Add.](docs/images/iphone-install-guide.png)
+
+1. **Open in Safari:** [https://thompsta.github.io/pink-purple-math-blocks/](https://thompsta.github.io/pink-purple-math-blocks/)
+2. Tap **Share** (in the toolbar or page menu).
+3. Scroll down and select **Add to Home Screen**.
+4. Turn on **Open as Web App** if the option appears, then tap **Add**.
+5. Launch the new app icon while online once; wait until the game loads before trying it offline.
+
+[Full installation walkthrough, including troubleshooting and GitHub Pages setup.](docs/INSTALL.md)
+
+## Features (v0.1.0)
+
+- Pink groups of exactly ten blocks and purple individual ones; independently change colors in parent settings. If you select the other group's color, they switch so the groups stay distinguishable.
+- Guided addition: count each operand, split into tens and ones, combine like colors, and (when needed) exchange ten ones for one ten before answering.
+- Three parent-selected levels: Tens & ones, Bigger numbers, Trade a ten. Each generates ten unique addition problems (eight core, two optional bonuses). Warm-ups are easier and later questions get harder; the regrouping level starts with two review questions.
+- Answer entry, unlimited retries, stars, celebration after question eight, bonus completion, and a new game.
+- Settings, session progress, and the last 100 completed sessions stored locally. No automatic level promotion, timer, leaderboard, or personal information.
+- Installable PWA with icons and a service worker that caches the complete app for offline use after the initial successful online load.
 
 ## Play locally
 
@@ -13,24 +46,9 @@ npm run dev
 
 Open http://localhost:4173. The app is also a static site: there is no build step, server API, account, advertising, analytics, or external asset request.
 
-## First playable release (0.1.0)
-
-- Pink groups of exactly ten blocks and purple individual ones; independently change colors in parent settings. If you select the other group's color, they switch so the groups stay distinguishable.
-- Guided addition: count each operand, split into tens and ones, combine like colors, and (when needed) exchange ten ones for one ten before answering.
-- Three parent-selected levels: Tens & ones, Bigger numbers, Trade a ten. Each generates ten unique addition problems (eight core, two optional bonuses). Warm-ups are easier and later questions get harder; the regrouping level starts with two review questions.
-- Answer entry, unlimited retries, stars, celebration after question eight, bonus completion, and a new game.
-- Settings, session progress, and the last 100 completed sessions stored locally. No automatic level promotion, timer, leaderboard, or personal information.
-- Installable PWA with icons and a service worker that caches the complete app for offline use after the initial successful online load.
-
 ## Publish on GitHub Pages
 
-After merging the release PR, open repository **Settings → Pages**. Select **Deploy from a branch**, then **main / (root)**, and save. Wait for GitHub's deployment to complete. This repository's expected public URL is:
-
-https://thompsta.github.io/pink-purple-math-blocks/
-
-Open that published HTTPS URL in Safari on your iPhone. Tap Share (or find Share in the browser menu), choose **Add to Home Screen**, and confirm. Launch it once online before testing Airplane Mode. Install availability and wording vary by iOS version; physical-device verification is still required.
-
-No GitHub Actions workflow or deployment service is required. Pages must be enabled by the repository owner; this pull request does not enable or publish it.
+If the link above is not live yet, go to [Settings → Pages](https://github.com/thompsta/pink-purple-math-blocks/settings/pages), choose **Deploy from a branch**, select **main / (root)**, and save. Wait for GitHub's deployment to finish. See the [walkthrough](docs/INSTALL.md#repository-owner-publish-or-update-the-app) for details.
 
 ## Architecture
 
