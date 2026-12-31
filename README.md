@@ -26,7 +26,13 @@ No App Store download is needed. Use the published web app and add it to your Ho
 
 [Full installation walkthrough, including troubleshooting and GitHub Pages setup.](docs/INSTALL.md)
 
-## Features (v0.1.0)
+## Updating the app
+
+Already installed? No need to reinstall. Open **Parent settings → App information** to see your current version and build details. Tap **Check for updates** while online, then **Update now** when a new version is ready. A ready-update notice also appears at the end of a round. Updates never automatically reload an active activity; your saved progress and preferences stay on this device.
+
+For this first update-management release, installed older versions do not yet have the update controls. Open the app online, close the Home Screen app and any related open tabs, then reopen it. It may take another online launch before **App information** appears.
+
+## Features (v0.1.1)
 
 - Pink groups of exactly ten blocks and purple individual ones; independently change colors in parent settings. If you select the other group's color, they switch so the groups stay distinguishable.
 - Guided addition: count each operand, split into tens and ones, combine like colors, and (when needed) exchange ten ones for one ten before answering.

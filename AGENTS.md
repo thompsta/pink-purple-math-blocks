@@ -1,3 +1,5 @@
 # Repository guidance
 
 Keep the app static and dependency-light. Preserve the short parent-guided routine: eight core questions, two optional bonuses, color-selectable ten frames and ones. Maintain the separation between engine, block renderer, game UI, and storage. Never change a numeric representation without validating exact counts and arithmetic. Add tests for new curriculum rules and edge cases; run `npm test` and exercise the phone-sized UI before opening a PR. Update README and roadmap for material changes. Bump the service worker cache revision and update its asset list whenever precached files change. Do not add telemetry, accounts, or collection of child data without explicit approval.
+
+For every runtime release, keep `package.json`, `src/release.js` and the unique cache version in `sw.js` consistent; update release title/date and precache entries. Do not activate a waiting worker or reload a live game automatically. Preserve local storage and test explicit activation, update failure and cross-tab behavior.

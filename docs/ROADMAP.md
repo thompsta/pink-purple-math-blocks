@@ -21,3 +21,17 @@ The four-step regrouping flow uses the same rules for both rendering and evaluat
 - Loading, playing and reloading after cache warm-up works offline.
 - No child-identifying information, backend, or third-party runtime dependency.
 - Check iPhone Safari and standalone mode on a real device as part of release acceptance.
+
+
+## 0.1.1 — In-app release management
+
+- Parent settings show the installed page version, build date and release title.
+- Check on launch and foreground return (throttled to one minute), plus an explicit manual check. New files are precached using a fresh versioned cache.
+- Show a ready-update notice only in parent settings or at round completion; activation requires **Update now**. Persist current state before activation and reload, and defer reload if a round resumes or another tab activates the update. Failed or offline checks leave the current app usable. Do not clear localStorage.
+- To release a new version, keep the version in `package.json`, `src/release.js` and the unique cache name in `sw.js` in sync; add new runtime assets to the precache list. Update release title/build date and run `npm test`.
+
+### Device release checks
+
+Install the previous release online, start a round and change a setting, then deploy a new version. For the first release with update controls, close/reopen online to activate it. For subsequent releases, verify that a downloaded update does not interrupt the game; confirm **Update now** appears in settings and at completion, applies the new version only after a tap, and preserves saved progress. Verify offline checks fail gracefully, updates in another tab do not reload an active round, and the new app relaunches offline.
+
+Tests simulate registration, download, waiting/activation, failure, timeout, cross-tab controller changes, app event handlers and the cache lifecycle; real iPhone Safari and Home Screen behavior is still a manual release check.
