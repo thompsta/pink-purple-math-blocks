@@ -1,3 +1,5 @@
+import {createUpdates,updatePanel} from "./updates.js";
+import {RELEASE} from "./release.js";
 import { LEVELS, CORE, MAX, describe, generateSession, finalStage, isCorrect } from "./engine.js";
 import { COLORS, restore, persist, recordCompletion } from "./storage.js";
 import { group } from "./blocks.js";
@@ -10,6 +12,22 @@ let screen = "game", answer = "", wrong = false, storageOK = true, pendingLevel 
 const current = () => data.session;
 const levelTitle = id => LEVELS.find(l=>l.id===id).title;
 
+const updates=createUpdates({
+  serviceWorker:window.isSecureContext?globalThis.navigator?.serviceWorker:null,
+  canReload:()=>screen==="settings"||Boolean(current()?.complete),
+  beforeApply:()=>{
+    if(!current()?.complete&&answer&&!current()?.solved)return "Finish or clear the current answer before updating.";
+    if(pendingLevel)return "Apply or cancel the pending level change before updating.";
+    save();if(!storageOK)return "Progress could not be saved. Try again before updating.";
+    return "";
+  },
+  reload:()=>window.location.reload(),
+  onChange:state=>{
+    const panel=root.querySelector("[data-app-updates]");
+    if(panel)panel.innerHTML=updatePanel(state,RELEASE,panel.dataset.appUpdates==="notice");
+  }
+});
+function appUpdates(notice=false){return `<div class="app-updates" data-app-updates="${notice?"notice":"settings"}">${updatePanel(updates.state(),RELEASE,notice)}</div>`;}
 function newSession(level = data.settings.level) {
   data.settings.level = level;
   data.session = {id: globalThis.crypto?.randomUUID?.() ?? String(Date.now()) + Math.random(),
@@ -80,6 +98,7 @@ function renderCompletion(s) {
     ${bonus ? `<p class="bonus-earned">+ ${bonus} bonus star${bonus===1?"":"s"} ⭐</p>` : ""}
     ${s.index<MAX-1 ? '<button class="primary" data-action="bonus">Try a bonus question →</button>' : ""}
     <button class="secondary" data-action="new">Play a new game</button>
+    ${appUpdates(true)}
     <p class="small">Great thinking today. Take a break whenever you like!</p>
   </section>`;
 }
@@ -97,6 +116,7 @@ function renderSettings() {
     ${pendingLevel ? '<p class="small">Changing levels starts a fresh session.</p><button class="primary" data-action="apply-level">Start this level</button>' : '<button class="secondary" data-action="restart">Start a fresh session</button>'}
     <div class="history"><h2>Progress on this device</h2><div><strong>${data.history.length}</strong> completed sessions <span>·</span> <strong>${data.history.reduce((n,h)=>n+h.bonus,0)}</strong> bonus stars</div></div>
     <details><summary>Install on iPhone</summary><p>Open in Safari, tap Share, then Add to Home Screen. After the first successful load, you can play offline.</p></details>
+    ${appUpdates()}
     <button class="primary" data-action="close-settings">Back to game</button>
   </section>`;
 }
@@ -140,6 +160,8 @@ root.addEventListener("click", e=>{
   }
   if(btn.dataset.level){pendingLevel=btn.dataset.level===data.settings.level?null:btn.dataset.level;render();root.querySelector(`[data-level="${btn.dataset.level}"]`)?.focus();return;}
   switch(btn.dataset.action){
+    case "update-check":if(screen==="settings")void updates.check();break;
+    case "update-apply":updates.apply();break;
     case "settings": screen="settings";pendingLevel=null;render();break;
     case "close-settings": screen="game";pendingLevel=null;render();break;
     case "step": if(s.stage<finalStage(s.questions[s.index])){s.stage++;save();render();}break;
@@ -153,6 +175,10 @@ root.addEventListener("click", e=>{
 });
 if(!current()) newSession(); else render();
 
-if ("serviceWorker" in navigator && window.isSecureContext) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.warn), {once:true});
+
+
+// Check on launch and when returning to the app; checks are throttled and never reload it.
+if(window.isSecureContext&&globalThis.navigator?.serviceWorker){
+  void updates.check({automatic:true});
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")void updates.check({automatic:true});});
 }

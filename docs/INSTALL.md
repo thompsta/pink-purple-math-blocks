@@ -47,6 +47,16 @@ Tap the settings icon to choose tens and ones colors, or select a learning level
 
 The app's shell and number-generation rules are designed to work offline after caching.
 
+## Update an installed app
+
+1. Launch the Home Screen app while online.
+2. Tap the settings icon, scroll to **App information**, and check the displayed version.
+3. Tap **Check for updates**. Wait for the new version to download, if available.
+4. Tap **Update now** in parent settings or on the end-of-round notice. Finish or cancel any unsaved edits first.
+5. After the app reloads, check the displayed version. Confirm your saved progress and preferences are still present.
+
+If you installed the app before the update controls existed, open it online and close all app instances/tabs before reopening; it may take another launch. If a check fails, keep using the cached version and try again online. Do not clear website data just to refresh the app; that may erase your local progress.
+
 ## Troubleshooting
 
 | Problem | Try this |
@@ -54,7 +64,7 @@ The app's shell and number-generation rules are designed to work offline after c
 | Web page is missing or shows 404 | Confirm the repository owner enabled GitHub Pages and the deployment completed. Recheck the URL, including the repository path. |
 | No Add to Home Screen action | Open the URL directly in Safari. Check Edit Actions. |
 | App opens in Safari rather than standalone | When offered, select Open as Web App before tapping Add; the exact experience varies by iOS version. |
-| App still shows an earlier version after an update | Reopen while online. Close all app tabs and relaunch so an updated service worker can activate. |
+| App still shows an earlier version after an update | Use **App information → Check for updates → Update now** when available. For older installations, close all app tabs and reopen online. |
 | Can't open offline | Reopen online first, wait for the app to load, then test again. |
 | Progress is missing across browsers or phones | Progress is stored on the local browser/installation. It is not synchronized across devices. Clearing site data may erase saved progress. |
 
