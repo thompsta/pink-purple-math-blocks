@@ -1,14 +1,14 @@
 import {createUpdates,updatePanel} from "./updates.js";
 import {RELEASE} from "./release.js";
-import { LEVELS, CORE, MAX, describe, generateSession, finalStage, isCorrect } from "./engine.js";
-import { COLORS, restore, persist, recordCompletion } from "./storage.js";
+import { LEVELS, CORE, MAX, describe, finalStage, isCorrect } from "./engine.js";
+import { COLORS, restore, persist, recordCompletion, freshSession, resetState } from "./storage.js";
 import { group } from "./blocks.js";
 
 const root = document.getElementById("app");
 let storage;
 try { storage = window.localStorage; } catch { storage = null; }
 const data = restore(storage);
-let screen = "game", answer = "", wrong = false, storageOK = true, pendingLevel = null;
+let screen = "game", answer = "", wrong = false, storageOK = true, pendingLevel = null, resetStatus = "";
 const current = () => data.session;
 const levelTitle = id => LEVELS.find(l=>l.id===id).title;
 
@@ -30,8 +30,7 @@ const updates=createUpdates({
 function appUpdates(notice=false){return `<div class="app-updates" data-app-updates="${notice?"notice":"settings"}">${updatePanel(updates.state(),RELEASE,notice)}</div>`;}
 function newSession(level = data.settings.level) {
   data.settings.level = level;
-  data.session = {id: globalThis.crypto?.randomUUID?.() ?? String(Date.now()) + Math.random(),
-    level, questions: generateSession(level), index: 0, stage: 0, solved: false, complete: false};
+  data.session = freshSession(level);
   answer = ""; wrong = false; screen = "game"; pendingLevel = null;
   save(); render();
 }
@@ -102,6 +101,32 @@ function renderCompletion(s) {
     <p class="small">Great thinking today. Take a break whenever you like!</p>
   </section>`;
 }
+function resetPanel(){
+  const name="Math Blocks";
+  return `<section class="reset-panel" aria-labelledby="reset-heading"><h2 id="reset-heading">Reset progress</h2>
+    <p>Reset only this app on this device. No browser history or other apps are affected.</p>
+    
+    <button class="secondary" data-action="reset-round" >Restart current game</button>
+    <p class="reset-note">${name}: A new math session starts; your completed-session history and bonus stars stay saved.</p>
+    <button class="secondary reset-destructive" data-action="reset-progress" >Reset learning progress</button>
+    <p class="reset-note">Clear session history and bonus stars. Keep block colors and learning level.</p>
+    <button class="secondary reset-destructive" data-action="reset-defaults" >Reset to defaults</button>
+    <p class="reset-note">Clear session history and bonus stars, and restore original colors and level.</p>
+    <p class="reset-status" role="status" aria-live="polite">${resetStatus}</p></section>`;
+}
+function performReset(kind){
+  if(screen!=="settings")return;
+  const message=kind==="round"?"Restart Math Blocks with a fresh session? History and preferences stay saved.":
+    kind==="progress"?"Clear ALL math progress, completed-session history and bonus stars on this device? Preferences stay saved. This cannot be undone.":"Clear ALL math progress and restore the original block colors and learning level? This cannot be undone.";
+  if(!confirm(message+(pendingLevel?" Your pending level choice will be discarded.":"")))return;
+  const next=resetState(data,kind);if(!next)return;
+  if(!persist(storage,next)){
+    storageOK=false;resetStatus="Reset could not be saved. Your current progress and settings have not been changed. Try again.";render();return;
+  }
+  Object.assign(data,next);storageOK=true;answer="";wrong=false;pendingLevel=null;
+  resetStatus=kind==="round"?"Fresh round ready. Tap Back to game.":kind==="progress"?"Learning progress cleared. Your preferences are unchanged.":"Progress and preferences reset to their original defaults.";
+  render();
+}
 function renderSettings() {
   const palette = key => COLORS.map(([name,color])=>`<button class="swatch ${data.settings[key].toLowerCase()===color?"chosen":""}" data-color="${color}" data-key="${key}" style="--swatch:${color}" aria-label="${name} for ${key==="ten"?"tens":"ones"}" aria-pressed="${data.settings[key].toLowerCase()===color}">${data.settings[key].toLowerCase()===color?"✓":""}</button>`).join("");
   const level = pendingLevel || data.settings.level;
@@ -113,8 +138,9 @@ function renderSettings() {
     <div class="groups preview">${group(1,0,10,"tens")}${group(0,4,4,"ones")}</div>
     <h2>Learning level</h2>
     <div class="level-list">${LEVELS.map((l,i)=>`<button class="level-option ${level===l.id?"selected":""}" data-level="${l.id}" aria-pressed="${level===l.id}"><span class="level-number">${i+1}</span><span><strong>${l.title}</strong><small>${l.detail}</small></span><span class="level-check">${level===l.id?"✓":""}</span></button>`).join("")}</div>
-    ${pendingLevel ? '<p class="small">Changing levels starts a fresh session.</p><button class="primary" data-action="apply-level">Start this level</button>' : '<button class="secondary" data-action="restart">Start a fresh session</button>'}
+    ${pendingLevel ? '<p class="small">Changing levels starts a fresh session.</p><button class="primary" data-action="apply-level">Start this level</button>' : ""}
     <div class="history"><h2>Progress on this device</h2><div><strong>${data.history.length}</strong> completed sessions <span>·</span> <strong>${data.history.reduce((n,h)=>n+h.bonus,0)}</strong> bonus stars</div></div>
+    ${resetPanel()}
     <details><summary>Install on iPhone</summary><p>Open in Safari, tap Share, then Add to Home Screen. After the first successful load, you can play offline.</p></details>
     ${appUpdates()}
     <button class="primary" data-action="close-settings">Back to game</button>
@@ -160,9 +186,12 @@ root.addEventListener("click", e=>{
   }
   if(btn.dataset.level){pendingLevel=btn.dataset.level===data.settings.level?null:btn.dataset.level;render();root.querySelector(`[data-level="${btn.dataset.level}"]`)?.focus();return;}
   switch(btn.dataset.action){
+    case "reset-round":performReset("round");break;
+    case "reset-progress":performReset("progress");break;
+    case "reset-defaults":performReset("defaults");break;
     case "update-check":if(screen==="settings")void updates.check();break;
     case "update-apply":updates.apply();break;
-    case "settings": screen="settings";pendingLevel=null;render();break;
+    case "settings": screen="settings";pendingLevel=null;resetStatus="";render();break;
     case "close-settings": screen="game";pendingLevel=null;render();break;
     case "step": if(s.stage<finalStage(s.questions[s.index])){s.stage++;save();render();}break;
     case "back": if(s.stage>0&&!s.solved){s.stage--;wrong=false;save();render();}break;
@@ -170,7 +199,7 @@ root.addEventListener("click", e=>{
     case "bonus": if(s.complete)advance();break;
     case "new": newSession();break;
     case "apply-level": if(pendingLevel&&confirm("Start a fresh session at this level?"))newSession(pendingLevel);break;
-    case "restart": if(confirm("Start a fresh session?"))newSession();break;
+
   }
 });
 if(!current()) newSession(); else render();

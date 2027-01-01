@@ -1,5 +1,5 @@
 // Increment the revision whenever any precached asset changes.
-const CACHE = "pink-purple-math-v0.1.1";
+const CACHE = "pink-purple-math-v0.1.2";
 const PREFIX = "pink-purple-math-";
 const ASSETS = ["./", "./index.html", "./src/styles.css", "./src/app.js","./src/updates.js","./src/release.js", "./src/engine.js",
   "./src/storage.js", "./src/blocks.js", "./manifest.webmanifest",
