@@ -26,13 +26,23 @@ No App Store download is needed. Use the published web app and add it to your Ho
 
 [Full installation walkthrough, including troubleshooting and GitHub Pages setup.](docs/INSTALL.md)
 
+## Restart or reset on this device (v0.1.2)
+
+Open **Parent settings → Reset progress**.
+
+- **Restart current game:** Begin a fresh round, preserving completed-session history, bonus stars and preferences.
+- **Reset learning progress:** Clear saved progress, including completion history and bonus stars, while keeping all preferences.
+- **Reset to defaults:** Clear all progress and restore original learning and display preferences.
+
+Confirm the action and tap **Back to game** to play the fresh session. Resets only affect this app's local progress record; browser history, other apps and the offline cache stay intact. Resets cannot be undone.
+
 ## Updating the app
 
 Already installed? No need to reinstall. Open **Parent settings → App information** to see your current version and build details. Tap **Check for updates** while online, then **Update now** when a new version is ready. A ready-update notice also appears at the end of a round. Updates never automatically reload an active activity; your saved progress and preferences stay on this device.
 
 For this first update-management release, installed older versions do not yet have the update controls. Open the app online, close the Home Screen app and any related open tabs, then reopen it. It may take another online launch before **App information** appears.
 
-## Features (v0.1.1)
+## Features (v0.1.2)
 
 - Pink groups of exactly ten blocks and purple individual ones; independently change colors in parent settings. If you select the other group's color, they switch so the groups stay distinguishable.
 - Guided addition: count each operand, split into tens and ones, combine like colors, and (when needed) exchange ten ones for one ten before answering.

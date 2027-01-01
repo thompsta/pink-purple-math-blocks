@@ -1,4 +1,4 @@
-import { LEVELS, MAX, CORE, finalStage } from "./engine.js";
+import { LEVELS, MAX, CORE, finalStage, generateSession } from "./engine.js";
 export const STORAGE_KEY = "pink-purple-math:v1";
 export const COLORS = [
   ["Petal pink", "#ec77b5"], ["Grape purple", "#9255cf"], ["Ocean blue", "#3984db"],
@@ -40,4 +40,15 @@ export function recordCompletion(history, session, now = new Date()) {
   const existing = history.find(h => h.id === session.id);
   if (existing) return history.map(h => h.id === session.id ? {...h, bonus: Math.max(h.bonus, bonus)} : h);
   return [...history, {id: session.id, level: session.level, date: now.toISOString(), bonus}].slice(-100);
+}
+
+// Build a replacement without changing the live state.
+export function freshSession(level){
+  return {id:globalThis.crypto?.randomUUID?.()??String(Date.now())+Math.random(),
+    level,questions:generateSession(level),index:0,stage:0,solved:false,complete:false};
+}
+export function resetState(data,kind){
+  if(!["round","progress","defaults"].includes(kind))return null;
+  const next=kind==="defaults"?defaults():kind==="progress"?{...data,history:[],session:null}:{...data};
+  return {...next,session:freshSession(next.settings.level)};
 }

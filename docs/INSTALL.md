@@ -86,3 +86,7 @@ The repository uses static files and a service worker; there's no npm build or s
 - [GitHub: Configure a publishing source for a Pages site](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
 [Back to README](../README.md)
+
+## Restart or reset without clearing browser history
+
+Open **Parent settings → Reset progress**, choose **Restart current game**, **Reset learning progress** or **Reset to defaults**, and confirm. Progress-only resets keep your settings. A defaults reset restores original settings. Tap **Back to game** to play a fresh round. Browser history, other apps and the offline cache are unaffected. If saving fails, the app reports that the reset did not change current progress.
